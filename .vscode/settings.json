@@ -1,0 +1,10 @@
+{
+  "workbench.colorCustomizations": {
+    "titleBar.activeBackground": "#1a3a5c",
+    "titleBar.activeForeground": "#ffffff"
+  }
+}
+
+{
+  "window.title": "🤖 AutoLife Assistant — ${activeEditorShort}"
+}
