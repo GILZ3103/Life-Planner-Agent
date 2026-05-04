@@ -1,0 +1,36 @@
+# Secrets
+.env
+
+# Virtual environment
+.venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Database
+memory/session_db.sqlite
+
+# Logs
+logs/*.log
+
+# Outputs (local drafts and reports)
+outputs/briefings/*
+outputs/drafts/*
+outputs/research/*
+outputs/content/*
+outputs/web/*
+
+# Keep output folder structure
+!outputs/briefings/.gitkeep
+!outputs/drafts/.gitkeep
+!outputs/research/.gitkeep
+!outputs/content/.gitkeep
+!outputs/web/.gitkeep
+
+# User preferences (personal data)
+memory/user_prefs.json
+
+# OS
+.DS_Store
+Thumbs.db
