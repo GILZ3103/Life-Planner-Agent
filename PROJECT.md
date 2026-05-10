@@ -511,31 +511,32 @@ All outputs ────────→ context_store["session_outputs"]
 ## Build Phases
 
 ### Phase 1 — Core Infrastructure (Week 1)
-- [ ] Create full folder structure
-- [ ] Set up `.env` with Telegram bot token + MCP credentials
-- [ ] Build `core/logger.py`
-- [ ] Build `core/context_store.py` with SQLite persistence
-- [ ] Build `core/telegram_bot.py` — basic command receive + send
-- [ ] Build `core/orchestrator.py` — skeleton routing only
-- [ ] Build `core/scheduler.py` — APScheduler with morning trigger
-- [ ] Set up PM2 or systemd for auto-restart on reboot
-- [ ] ✅ Test: `/status` on Telegram returns a response
+- [x] Create full folder structure
+- [x] Set up `.env` with Telegram bot token + MCP credentials
+- [x] Build `core/logger.py`
+- [x] Build `core/context_store.py` with SQLite persistence
+- [x] Build `core/telegram_bot.py` — basic command receive + send
+- [x] Build `core/orchestrator.py` — skeleton routing only
+- [x] Build `core/scheduler.py` — APScheduler with morning trigger
+- [ ] Set up auto-restart on reboot (Windows Task Scheduler or NSSM)
+- [x] ✅ Test: `/status` on Telegram returns a response — CONFIRMED
 
 ### Phase 2 — First Working Pipeline (Week 1-2)
-- [ ] Build `tools/gmail_tool.py`
-- [ ] Build `tools/calendar_tool.py`
-- [ ] Build `agents/morning/scout.py`
-- [ ] Build `agents/morning/briefing.py`
-- [ ] Build `skills/rules/priority_rules.py`
-- [ ] ✅ Test: `/morning` on Telegram → morning brief received on phone
+- [x] Build `tools/gmail_tool.py` (mock data — real MCP wired in Phase 3)
+- [x] Build `tools/calendar_tool.py` (mock data — real MCP wired in Phase 4)
+- [x] Build `agents/morning/scout.py`
+- [x] Build `agents/morning/briefing.py`
+- [x] Build `skills/rules/priority_rules.py`
+- [x] ✅ Test: `/morning` on Telegram → morning brief received on phone — CONFIRMED
 
 ### Phase 3 — Email Layer (Week 2)
-- [ ] Build `agents/email/classifier.py`
-- [ ] Build `skills/rules/email_rules.py`
-- [ ] Build `skills/ai_skills/urgency_scorer.py`
-- [ ] Build `skills/decision_engine.py` with rules-first logic
-- [ ] Build `agents/email/draft.py` with Telegram approval flow
-- [ ] Build `agents/email/followup.py`
+- [x] Build `agents/email/classifier.py`
+- [x] Build `skills/rules/email_rules.py`
+- [x] Build `skills/ai_skills/urgency_scorer.py` (placeholder — Claude subprocess wired later)
+- [x] Build `skills/decision_engine.py` with rules-first logic
+- [x] Build `agents/email/draft.py` with Telegram approval flow
+- [x] Build `agents/email/followup.py`
+- [ ] Wire real Gmail MCP into `tools/gmail_tool.py`
 - [ ] ✅ Test: Draft appears on Telegram with `/approve_[id]` button
 
 ### Phase 4 — Calendar Layer (Week 3)

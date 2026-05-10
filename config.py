@@ -12,3 +12,6 @@ AGENT_TIMEOUT_SECONDS         = 300
 AI_SKILL_CONFIDENCE_THRESHOLD = 0.7
 MAX_DRAFTS_PER_RUN            = 10
 DEFAULT_CONTENT_TONE          = "professional-casual"
+MAX_SEARCH_RESULTS            = 5
+RESEARCH_MAX_SOURCES          = 5
+VALID_CONTENT_FORMATS         = ["linkedin", "twitter", "email", "blog"]

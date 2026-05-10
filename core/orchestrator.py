@@ -38,3 +38,57 @@ async def run_morning_pipeline() -> None:
     await _run_with_timeout("Briefing", briefing_run())
 
     log_session("orchestrator", "morning pipeline completed")
+
+
+async def run_email_pipeline() -> None:
+    """Scout → Classifier → Draft. Used by /email command and midday trigger."""
+    log_session("orchestrator", "email pipeline started")
+
+    from agents.morning.scout import run as scout_run
+    from agents.email.classifier import run as classifier_run
+    from agents.email.draft import run as draft_run
+
+    await _run_with_timeout("Scout", scout_run())
+    await _run_with_timeout("Classifier", classifier_run())
+    await _run_with_timeout("Draft", draft_run())
+
+    log_session("orchestrator", "email pipeline completed")
+
+
+async def run_afternoon_email_pipeline() -> None:
+    """Scout → Classifier → Followup. Used by afternoon trigger."""
+    log_session("orchestrator", "afternoon email pipeline started")
+
+    from agents.morning.scout import run as scout_run
+    from agents.email.classifier import run as classifier_run
+    from agents.email.followup import run as followup_run
+
+    await _run_with_timeout("Scout", scout_run())
+    await _run_with_timeout("Classifier", classifier_run())
+    await _run_with_timeout("Followup", followup_run())
+
+    log_session("orchestrator", "afternoon email pipeline completed")
+
+
+async def run_urgent_email_check() -> None:
+    """Scout → Classifier → alert if urgent found. No drafts. Used by 30-min trigger."""
+    log_session("orchestrator", "urgent check started")
+
+    from agents.morning.scout import run as scout_run
+    from agents.email.classifier import run as classifier_run
+    from core import context_store
+    from core.telegram_bot import send_message
+
+    await _run_with_timeout("Scout", scout_run())
+    await _run_with_timeout("Classifier", classifier_run())
+
+    classified = await context_store.get("classified_emails", [])
+    urgent = [e for e in classified if e.get("category") == "urgent"]
+    if urgent:
+        lines = "\n".join(
+            f"  🔴 {e.get('subject', '(no subject)')} — {e.get('sender', '')}"
+            for e in urgent
+        )
+        await send_message(f"🚨 Urgent emails detected:\n{lines}\n\nRun /email to create drafts.")
+
+    log_session("orchestrator", "urgent check completed", f"{len(urgent)} urgent")

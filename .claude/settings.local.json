@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(ls -la \"c:\\\\Users\\\\HUAWEI\\\\Life Planner Agent\\\\\" 2>&1 | head -50)",
+      "Read(//c/Users/HUAWEI/**)",
+      "PowerShell(Get-ChildItem -Path \"c:\\\\Users\\\\HUAWEI\\\\Life Planner Agent\" -Recurse -Directory | Where-Object {$_.Name -ne '.venv'} | Select-Object -ExpandProperty FullName | Sort-Object)",
+      "PowerShell(Write-Output \"VIRTUAL_ENV: $env:VIRTUAL_ENV\"; Write-Output \"---\"; \\(Get-Command python\\).Source; Write-Output \"---\"; Write-Output \"PROMPT: $env:PROMPT\")",
+      "PowerShell(New-Item -ItemType Directory -Force -Path \"c:\\\\Users\\\\HUAWEI\\\\Life Planner Agent\\\\agents\\\\review\")",
+      "WebFetch(domain:hermes-agent.nousresearch.com)",
+      "WebFetch(domain:github.com)",
+      "Bash(gh repo *)",
+      "Bash(gh api *)",
+      "Bash(py --version)",
+      "Bash(where py *)",
+      "Bash(where python *)",
+      "Bash(py -c ' *)",
+      "Bash(py \"C:\\\\Users\\\\HUAWEI\\\\AppData\\\\Local\\\\Temp\\\\scan_tools.py\")"
+    ]
+  }
+}

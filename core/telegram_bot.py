@@ -41,9 +41,15 @@ async def _help(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     log_telegram(update.effective_user.id, "/help")
     await update.message.reply_text(
         "📋 Available commands:\n\n"
-        "/morning — Run morning pipeline (brief + email summary)\n"
-        "/status  — Check system status\n"
-        "/help    — Show this message"
+        "── Triggers ──\n"
+        "/morning        — Morning brief + email summary\n"
+        "/email          — Classify emails + create drafts\n\n"
+        "── Approvals ──\n"
+        "/approve <id>   — Approve a pending draft\n"
+        "/reject <id>    — Reject and delete a pending draft\n\n"
+        "── System ──\n"
+        "/status         — Check system status\n"
+        "/help           — Show this message"
     )
 
 
@@ -68,6 +74,62 @@ async def _morning(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         await update.message.reply_text(f"⚠️ Morning pipeline failed: {e}")
 
 
+async def _email(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if not _is_allowed(update):
+        return
+    log_telegram(update.effective_user.id, "/email")
+    await update.message.reply_text("📧 Starting email pipeline...")
+    from core.orchestrator import run_email_pipeline
+    try:
+        await run_email_pipeline()
+    except Exception as e:
+        log_error("telegram_bot", e, "email pipeline failed")
+        await update.message.reply_text(f"⚠️ Email pipeline failed: {e}")
+
+
+async def _approve(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if not _is_allowed(update):
+        return
+    log_telegram(update.effective_user.id, f"/approve {context.args}")
+    if not context.args:
+        await update.message.reply_text("Usage: /approve <draft_id>")
+        return
+    draft_id = context.args[0]
+    from core import context_store
+    pending_drafts = await context_store.get("pending_drafts", {})
+    if draft_id not in pending_drafts:
+        await update.message.reply_text(f"⚠️ Draft '{draft_id}' not found.")
+        return
+    pending_drafts[draft_id]["status"] = "approved"
+    await context_store.set("pending_drafts", pending_drafts)
+    await update.message.reply_text(
+        f"✅ Draft approved — {draft_id}\n"
+        f"Will send when Gmail MCP is connected."
+    )
+
+
+async def _reject(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if not _is_allowed(update):
+        return
+    log_telegram(update.effective_user.id, f"/reject {context.args}")
+    if not context.args:
+        await update.message.reply_text("Usage: /reject <draft_id>")
+        return
+    draft_id = context.args[0]
+    from core import context_store
+    import os
+    pending_drafts = await context_store.get("pending_drafts", {})
+    if draft_id not in pending_drafts:
+        await update.message.reply_text(f"⚠️ Draft '{draft_id}' not found.")
+        return
+    draft_entry = pending_drafts.pop(draft_id)
+    draft_file = draft_entry.get("draft_file", "")
+    if draft_file and os.path.exists(draft_file):
+        os.remove(draft_file)
+    await context_store.set("pending_drafts", pending_drafts)
+    await update.message.reply_text(f"🗑️ Draft rejected and deleted — {draft_id}")
+
+
 # ── App builder ────────────────────────────────────────────────────────────────
 
 def build_app(token: str, allowed_user_id: int) -> Application:
@@ -79,5 +141,8 @@ def build_app(token: str, allowed_user_id: int) -> Application:
     _app.add_handler(CommandHandler("help",    _help))
     _app.add_handler(CommandHandler("status",  _status))
     _app.add_handler(CommandHandler("morning", _morning))
+    _app.add_handler(CommandHandler("email",   _email))
+    _app.add_handler(CommandHandler("approve", _approve))
+    _app.add_handler(CommandHandler("reject",  _reject))
     log_session("telegram_bot", "built", f"allowed_user={allowed_user_id}")
     return _app

@@ -21,21 +21,81 @@ async def decide(agent_name: str, context: dict) -> dict:
     """
     log_session("decision_engine", f"decide called by {agent_name}")
 
-    # ── Email priority decision ──────────────────────────────────────────
+    # ── Email classification decision ────────────────────────────────────
     if agent_name == "classifier" and "email" in context:
-        from skills.rules.priority_rules import score_email_priority
-        score = score_email_priority(context["email"])
-        confidence = abs(score - 0.5) * 2  # 0.0 at 0.5 score, 1.0 at 0.0 or 1.0
+        from skills.rules.email_rules import classify
+        rule_result = classify(context["email"])
 
-        if confidence >= config.AI_SKILL_CONFIDENCE_THRESHOLD:
-            log_session("decision_engine", "rules confident", f"score={score} conf={confidence}")
-            return {"result": score, "confidence": confidence, "source": "rules"}
+        if rule_result["confidence"] >= config.AI_SKILL_CONFIDENCE_THRESHOLD:
+            log_session("decision_engine", "rules confident",
+                        f"category={rule_result['category']} conf={rule_result['confidence']}")
+            return {"result": rule_result["category"], "confidence": rule_result["confidence"], "source": "rules"}
 
-        # Rules not confident enough → AI fallback
+        # Rules not confident → AI fallback
         log_session("decision_engine", "rules not confident, falling back to AI")
         from skills.ai_skills.urgency_scorer import score as ai_score
         ai_result = await ai_score(context["email"])
-        return {"result": ai_result["score"] / 10, "confidence": ai_result["confidence"], "source": "ai"}
+        score = ai_result["score"] / 10.0
+        if score >= 0.8:
+            category = "urgent"
+        elif score >= 0.5:
+            category = "reply_needed"
+        elif score >= 0.3:
+            category = "fyi"
+        else:
+            category = "newsletter"
+        return {"result": category, "confidence": ai_result["confidence"], "source": "ai"}
+
+    # ── Topic classification decision ─────────────────────────────────────
+    if agent_name == "topic_classifier" and "topic" in context:
+        from skills.rules.content_rules import classify_topic
+        rule_result = classify_topic(context["topic"])
+
+        if rule_result["confidence"] >= config.AI_SKILL_CONFIDENCE_THRESHOLD:
+            log_session("decision_engine", "topic classified by rules",
+                        f"category={rule_result['category']} conf={rule_result['confidence']}")
+            return {"result": rule_result["category"], "confidence": rule_result["confidence"], "source": "rules"}
+
+        log_session("decision_engine", "topic rules not confident, falling back to AI")
+        from skills.ai_skills.topic_classifier import classify as ai_classify
+        ai_result = await ai_classify(context["topic"])
+        return {"result": ai_result["category"], "confidence": ai_result["confidence"], "source": "ai"}
+
+    # ── Tone selection decision ───────────────────────────────────────────
+    if agent_name == "tone_selector" and "content_format" in context:
+        from skills.rules.content_rules import select_tone
+        rule_result = select_tone(context["content_format"])
+
+        if rule_result["confidence"] >= config.AI_SKILL_CONFIDENCE_THRESHOLD:
+            log_session("decision_engine", "tone selected by rules",
+                        f"tone={rule_result['tone']} conf={rule_result['confidence']}")
+            return {"result": rule_result["tone"], "confidence": rule_result["confidence"], "source": "rules"}
+
+        log_session("decision_engine", "tone rules not confident, falling back to AI")
+        from skills.ai_skills.tone_selector import select as ai_select
+        ai_result = await ai_select(context)
+        return {"result": ai_result["tone"], "confidence": ai_result["confidence"], "source": "ai"}
+
+    # ── Content ranking decision ──────────────────────────────────────────
+    if agent_name == "content_ranker" and "content" in context:
+        log_session("decision_engine", "content_ranker → AI")
+        from skills.ai_skills.content_ranker import rank as ai_rank
+        ai_result = await ai_rank(context["content"])
+        return {"result": ai_result["score"], "confidence": ai_result["confidence"], "source": "ai"}
+
+    # ── Outline generation decision ───────────────────────────────────────
+    if agent_name == "outliner" and "content_format" in context:
+        log_session("decision_engine", "outliner → AI")
+        from skills.ai_skills.outline_generator import generate as ai_outline
+        ai_result = await ai_outline(context)
+        return {"result": ai_result["sections"], "confidence": ai_result["confidence"], "source": "ai"}
+
+    # ── Brief building decision ───────────────────────────────────────────
+    if agent_name == "brief_builder" and "topic" in context:
+        log_session("decision_engine", "brief_builder → AI")
+        from skills.ai_skills.brief_builder import build as ai_brief
+        ai_result = await ai_brief(context)
+        return {"result": ai_result, "confidence": ai_result["confidence"], "source": "ai"}
 
     # ── Default: no rule matched ─────────────────────────────────────────
     log_session("decision_engine", f"no rule for agent={agent_name}, returning default")

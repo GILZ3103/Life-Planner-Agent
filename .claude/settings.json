@@ -3,7 +3,9 @@
     "allow": [
       "Read(//c/Users/HUAWEI/Downloads/**)",
       "Bash(python -c ' *)",
-      "Bash(Remove-Item \"c:\\\\Users\\\\HUAWEI\\\\Life Planner Agent\\\\memory\\\\context_store.py\")"
+      "Bash(Remove-Item \"c:\\\\Users\\\\HUAWEI\\\\Life Planner Agent\\\\memory\\\\context_store.py\")",
+      "PowerShell(Get-ChildItem *)",
+      "PowerShell(Test-Path *)"
     ]
   }
 }
