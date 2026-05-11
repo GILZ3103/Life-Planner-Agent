@@ -97,6 +97,27 @@ async def decide(agent_name: str, context: dict) -> dict:
         ai_result = await ai_brief(context)
         return {"result": ai_result, "confidence": ai_result["confidence"], "source": "ai"}
 
+    # ── Planner conflict detection + resolution ───────────────────────────
+    if agent_name == "planner" and "events" in context:
+        from skills.rules.calendar_rules import detect_conflicts
+        conflicts = detect_conflicts(context["events"])
+        log_session("decision_engine", "planner conflict scan",
+                    f"{len(conflicts)} conflict(s) found")
+        return {"result": conflicts, "confidence": 1.0, "source": "rules"}
+
+    if agent_name == "planner" and "conflict" in context:
+        log_session("decision_engine", "planner conflict → AI resolver")
+        from skills.ai_skills.conflict_resolver import resolve as ai_resolve
+        ai_result = await ai_resolve(context["conflict"])
+        return {"result": ai_result, "confidence": ai_result["confidence"], "source": "ai"}
+
+    # ── Direct conflict resolver route (testing / future use) ────────────
+    if agent_name == "conflict_resolver":
+        log_session("decision_engine", "conflict_resolver → AI")
+        from skills.ai_skills.conflict_resolver import resolve as ai_resolve
+        ai_result = await ai_resolve(context.get("conflict", context))
+        return {"result": ai_result, "confidence": ai_result["confidence"], "source": "ai"}
+
     # ── Default: no rule matched ─────────────────────────────────────────
     log_session("decision_engine", f"no rule for agent={agent_name}, returning default")
     return {"result": None, "confidence": 0.0, "source": "none"}

@@ -92,3 +92,16 @@ async def run_urgent_email_check() -> None:
         await send_message(f"🚨 Urgent emails detected:\n{lines}\n\nRun /email to create drafts.")
 
     log_session("orchestrator", "urgent check completed", f"{len(urgent)} urgent")
+
+
+async def run_research_pipeline() -> None:
+    """Research → Critic. Topic must be set in context_store['research_topic'] before calling."""
+    log_session("orchestrator", "research pipeline started")
+
+    from agents.research.research import run as research_run
+    from agents.research.critic import run as critic_run
+
+    await _run_with_timeout("Research", research_run())
+    await _run_with_timeout("Critic", critic_run())
+
+    log_session("orchestrator", "research pipeline completed")

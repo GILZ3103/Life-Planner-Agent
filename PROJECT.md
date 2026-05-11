@@ -398,6 +398,8 @@ Return decision back to agent
 | `topic_classifier.py` | Labels topic for targeted search strategy |
 | `conflict_resolver.py` | Picks best reschedule slot given full context |
 | `content_ranker.py` | Scores content draft 1–10 on clarity, engagement, CTA |
+| `brief_builder.py` | Synthesises content brief (angle / audience / key points / hooks) from research notes |
+| `outline_generator.py` | Generates content outline by format (LinkedIn / Twitter / email / blog) |
 
 ---
 
@@ -548,15 +550,15 @@ All outputs ────────→ context_store["session_outputs"]
 - [ ] ✅ Test: Meeting brief pushed to phone 1hr before a real meeting
 
 ### Phase 5 — Research + Content (Week 3-4)
-- [ ] Build `tools/search_tool.py`
-- [ ] Build `tools/drive_tool.py`
-- [ ] Build `agents/research/research.py`
-- [ ] Build `agents/research/critic.py`
-- [ ] Build `skills/ai_skills/topic_classifier.py`
-- [ ] Build `agents/content/writer.py`
-- [ ] Build `agents/content/editor.py`
-- [ ] Build `skills/rules/content_rules.py`
-- [ ] Build `skills/ai_skills/content_ranker.py`
+- [x] Build `tools/search_tool.py`
+- [x] Build `tools/drive_tool.py`
+- [x] Build `agents/research/research.py`
+- [x] Build `agents/research/critic.py` *(placeholder critique — AI wired later)*
+- [x] Build `skills/ai_skills/topic_classifier.py` *(placeholder)*
+- [x] Build `agents/content/writer.py`
+- [x] Build `agents/content/editor.py` *(placeholder polish — AI wired later)*
+- [x] Build `skills/rules/content_rules.py`
+- [x] Build `skills/ai_skills/content_ranker.py` *(placeholder)*
 - [ ] ✅ Test: `/research AI agents 2026` → verified report on phone
 
 ### Phase 6 — Web Control via Claude Dispatch (Week 4)
@@ -572,8 +574,8 @@ All outputs ────────→ context_store["session_outputs"]
 - [ ] ✅ Test: `/web status` → site snapshot on phone; `/web update` → change applied after /yes
 
 ### Phase 7 — Closing the Loop (Week 4-5)
-- [ ] Build `agents/review/eod_review.py`
-- [ ] Build `agents/review/summarizer.py`
+- [x] Build `agents/review/eod_review.py`
+- [x] Build `agents/review/summarizer.py`
 - [ ] Full 24h end-to-end test (morning → midday → EOD)
 - [ ] Tune all scheduler times in `config.py`
 - [ ] Populate `memory/user_prefs.json` with personal rules

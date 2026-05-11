@@ -14,7 +14,30 @@
       "Bash(where py *)",
       "Bash(where python *)",
       "Bash(py -c ' *)",
-      "Bash(py \"C:\\\\Users\\\\HUAWEI\\\\AppData\\\\Local\\\\Temp\\\\scan_tools.py\")"
+      "Bash(py \"C:\\\\Users\\\\HUAWEI\\\\AppData\\\\Local\\\\Temp\\\\scan_tools.py\")",
+      "WebSearch",
+      "Bash(claude remote-control *)",
+      "PowerShell(claude remote-control *)",
+      "Bash(py -m py_compile \"c:\\\\Users\\\\HUAWEI\\\\Life Planner Agent\\\\core\\\\orchestrator.py\")",
+      "Bash(py -m py_compile \"c:\\\\Users\\\\HUAWEI\\\\Life Planner Agent\\\\core\\\\telegram_bot.py\")",
+      "Skill(claude-api)",
+      "Skill(claude-api:*)",
+      "Bash(python -c \"import google.oauth2.credentials, googleapiclient, httpx, dotenv; print\\('deps ok'\\)\")",
+      "Bash(py -c \"import google.oauth2.credentials, googleapiclient.discovery, httpx; print\\('deps ok'\\)\")",
+      "Bash(py -m pip install google-auth google-api-python-client httpx --quiet)",
+      "Bash(py -m py_compile skills/rules/calendar_rules.py)",
+      "Bash(py -m py_compile skills/ai_skills/conflict_resolver.py)",
+      "Bash(py -m py_compile skills/decision_engine.py)",
+      "Bash(py -m py_compile agents/calendar/planner.py)",
+      "Bash(py -m py_compile agents/calendar/meeting_prep.py)",
+      "Bash(python -c \"import config; print\\(dir\\(config\\)\\)\")",
+      "Bash(python -c \"from agents.calendar import planner, meeting_prep; print\\('imports OK'\\)\")",
+      "Bash(py -c \"from agents.calendar import planner, meeting_prep; print\\('imports OK'\\)\")",
+      "Bash(py -m py_compile skills/rules/web_rules.py)",
+      "Bash(py -m py_compile tools/web_tool.py)",
+      "Bash(py -m py_compile dispatch/__init__.py)",
+      "Bash(py -m py_compile dispatch/dispatch_log.py)",
+      "Bash(py -m py_compile dispatch/task_builder.py)"
     ]
   }
 }

@@ -42,14 +42,16 @@ async def _help(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     await update.message.reply_text(
         "📋 Available commands:\n\n"
         "── Triggers ──\n"
-        "/morning        — Morning brief + email summary\n"
-        "/email          — Classify emails + create drafts\n\n"
+        "/morning           — Morning brief + email summary\n"
+        "/email             — Classify emails + create drafts\n\n"
+        "── Research ──\n"
+        "/research <topic>  — Deep-dive research + critique\n\n"
         "── Approvals ──\n"
-        "/approve <id>   — Approve a pending draft\n"
-        "/reject <id>    — Reject and delete a pending draft\n\n"
+        "/approve <id>      — Approve a pending draft\n"
+        "/reject <id>       — Reject and delete a pending draft\n\n"
         "── System ──\n"
-        "/status         — Check system status\n"
-        "/help           — Show this message"
+        "/status            — Check system status\n"
+        "/help              — Show this message"
     )
 
 
@@ -85,6 +87,25 @@ async def _email(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     except Exception as e:
         log_error("telegram_bot", e, "email pipeline failed")
         await update.message.reply_text(f"⚠️ Email pipeline failed: {e}")
+
+
+async def _research(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if not _is_allowed(update):
+        return
+    log_telegram(update.effective_user.id, f"/research {context.args}")
+    if not context.args:
+        await update.message.reply_text("Usage: /research <topic>")
+        return
+    topic = " ".join(context.args)
+    await update.message.reply_text(f"🔍 Researching: {topic}")
+    from core import context_store
+    from core.orchestrator import run_research_pipeline
+    try:
+        await context_store.set("research_topic", topic)
+        await run_research_pipeline()
+    except Exception as e:
+        log_error("telegram_bot", e, "research pipeline failed")
+        await update.message.reply_text(f"⚠️ Research failed: {e}")
 
 
 async def _approve(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -140,9 +161,10 @@ def build_app(token: str, allowed_user_id: int) -> Application:
     _app.add_handler(CommandHandler("start",   _start))
     _app.add_handler(CommandHandler("help",    _help))
     _app.add_handler(CommandHandler("status",  _status))
-    _app.add_handler(CommandHandler("morning", _morning))
-    _app.add_handler(CommandHandler("email",   _email))
-    _app.add_handler(CommandHandler("approve", _approve))
-    _app.add_handler(CommandHandler("reject",  _reject))
+    _app.add_handler(CommandHandler("morning",  _morning))
+    _app.add_handler(CommandHandler("email",    _email))
+    _app.add_handler(CommandHandler("research", _research))
+    _app.add_handler(CommandHandler("approve",  _approve))
+    _app.add_handler(CommandHandler("reject",   _reject))
     log_session("telegram_bot", "built", f"allowed_user={allowed_user_id}")
     return _app
