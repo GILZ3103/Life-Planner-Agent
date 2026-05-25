@@ -37,7 +37,8 @@
       "Bash(py -m py_compile tools/web_tool.py)",
       "Bash(py -m py_compile dispatch/__init__.py)",
       "Bash(py -m py_compile dispatch/dispatch_log.py)",
-      "Bash(py -m py_compile dispatch/task_builder.py)"
+      "Bash(py -m py_compile dispatch/task_builder.py)",
+      "PowerShell(Rename-Item -Path \"c:\\\\Users\\\\HUAWEI\\\\Life Planner Agent\\\\AUTOLIFE_IDENTITY.md\" -NewName \"EMAIL_AGENT.md\")"
     ]
   }
 }
